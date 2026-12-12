@@ -9,7 +9,9 @@
 # with review on, checks the Anthropic key before anything is installed;
 # 1.4.0 makes Faintprint 0.6.0 the default; 1.5.0 makes Faintprint 0.7.0 the
 # default; 1.6.0 makes Faintprint 0.8.0 the default. 1.6.1 changes text only.
-# So does 1.6.2.
+# So does 1.6.2. 1.7.0 makes Faintprint 0.9.0 the default and, with
+# update-list on, downloads OSV's list of reported malicious packages before
+# the scan.
 
 name: Faintprint scan
 description: Scan MCP servers for signs of an attack and fail the job by the result. Needs a Faintprint subscription.
@@ -45,7 +47,7 @@ inputs:
   version:
     description: "The Faintprint version to install."
     required: false
-    default: "0.8.0"
+    default: "0.9.0"
   reports:
     description: "The report folder, and the name of the artefact it is kept as."
     required: false
@@ -58,6 +60,10 @@ inputs:
     description: "The code scanning category of the upload. Two Faintprint scans in one job, or a matrix, need one each, or the second replaces the first's alerts."
     required: false
     default: faintprint-${{ github.job }}
+  update-list:
+    description: "Download OSV's public list of reported malicious packages (npm and PyPI) before the scan, so it can check how each local server in a config is started: true or false. About 260 MB; no package name is sent."
+    required: false
+    default: "true"
   deploy-user:
     description: "Your Faintprint deploy token's name. Pass the secret FAINTPRINT_USER."
     required: true
@@ -93,6 +99,7 @@ runs:
         FP_VERSION: ${{ inputs.version }}
         FP_REPORTS: ${{ inputs.reports }}
         FP_UPLOAD_SARIF: ${{ inputs.upload-sarif }}
+        FP_UPDATE_LIST: ${{ inputs.update-list }}
         FP_KEY_SET: ${{ inputs.anthropic-api-key != '' }}
         FAINTPRINT_USER: ${{ inputs.deploy-user }}
         FAINTPRINT_TOKEN: ${{ inputs.deploy-token }}
@@ -130,6 +137,17 @@ runs:
         FAINTPRINT_TOKEN: ${{ inputs.deploy-token }}
         ANTHROPIC_API_KEY: ""
       run: sh "$GITHUB_ACTION_PATH/step.sh" install
+
+    - name: Update the list of malicious packages
+      shell: sh
+      env:
+        FP_PLATFORM: github
+        FP_UPDATE_LIST: ${{ inputs.update-list }}
+        FP_VENV: ${{ runner.temp }}/faintprint-venv
+        FAINTPRINT_USER: ""
+        FAINTPRINT_TOKEN: ""
+        ANTHROPIC_API_KEY: ""
+      run: sh "$GITHUB_ACTION_PATH/step.sh" list
 
     - name: Scan
       id: scan

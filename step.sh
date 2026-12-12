@@ -5,6 +5,7 @@
 #   step.sh check      the inputs make sense and the deploy token is there
 #   step.sh key        with the review on, Anthropic accepts the key (free)
 #   step.sh install    Faintprint from the private index, into its own environment
+#   step.sh list       the list of reported malicious packages, from OSV (1.7.0)
 #   step.sh scan       run the scan; ends with Faintprint's own exit code
 #   step.sh result N   one plain line for exit code N, then exit N
 #
@@ -25,6 +26,7 @@
 #   FP_CONSTRAINTS       the tested library list (may be empty)
 #   FP_KEY_SET           true | false: whether a key was given (GitHub's check)
 #   FP_UPLOAD_SARIF      true | false: whether the Action uploads the SARIF file (GitHub)
+#   FP_UPDATE_LIST       true | false: whether to download the malicious-package list (1.7.0)
 #   FP_SARIF_UPLOAD      the upload step's outcome, for the result line (GitHub)
 #   FAINTPRINT_USER, FAINTPRINT_TOKEN   the customer's deploy token
 #   ANTHROPIC_API_KEY    the customer's key, for the AI review only
@@ -62,10 +64,20 @@
 # 1.6.0 (Faintprint 0.8.0) changes only the default version. Faintprint 0.8.0
 # carries a licence notice and labels two apps by their current names; the
 # step itself is unchanged.
+#
+# 1.7.0 (Faintprint 0.9.0) adds `step.sh list`, between the install and the
+# scan: with update-list on (the default), it runs `faintprint update-list`,
+# which downloads OSV's public files of reported malicious packages (npm and
+# PyPI) and keeps the list in the job's cache folder, so the scan can check how
+# each local server in a config is started. A fresh pipeline machine has no
+# list; without one the scan says so and its result is what it would have
+# been. The download sends no package name and no secret: the deploy token
+# and the key are unset for it. A failed download is a warning, never the
+# job's result. An older Faintprint, without the command, skips it.
 
 set -eu
 
-STEP_VERSION=1.6.2
+STEP_VERSION=1.7.0
 SARIF_NAME=faintprint.sarif
 INDEX=gitlab.com/api/v4/projects/faintprint%2Ffaintprint/packages/pypi/simple
 
@@ -139,6 +151,10 @@ do_check() {
   case "${FP_UPLOAD_SARIF:-false}" in
     true|false) ;;
     *) error "upload-sarif must be true or false."; bad=1 ;;
+  esac
+  case "${FP_UPDATE_LIST:-true}" in
+    true|false) ;;
+    *) error "update-list must be true or false."; bad=1 ;;
   esac
   case "${FP_MAX_COST:-}" in
     ''|*[!0-9.]*|.*|*.|*.*.*) error "max-cost must be a number of US dollars, like 1.00."; bad=1 ;;
@@ -230,6 +246,25 @@ do_install() {
   say "Installed $installed $note, in $(( $(date +%s) - started )) s."
 }
 
+do_list() {
+  if [ "${FP_UPDATE_LIST:-true}" != true ]; then
+    say "update-list is off: the scan uses no list of malicious packages unless this machine already has one."
+    return 0
+  fi
+  if ! "$FP_VENV/bin/faintprint" update-list --help >/dev/null 2>&1; then
+    say "This Faintprint has no update-list command (0.9.0 and later have it); its scan checks no package list."
+    return 0
+  fi
+  set +e
+  (unset FAINTPRINT_USER FAINTPRINT_TOKEN ANTHROPIC_API_KEY; "$FP_VENV/bin/faintprint" update-list)
+  code=$?
+  set -e
+  if [ "$code" != 0 ]; then
+    warning "The list of reported malicious packages could not be downloaded (see above). The scan goes on without it and says so; its result is what it would have been."
+  fi
+  return 0
+}
+
 do_scan() {
   set -- scan --fail-on "$FP_FAIL_ON" --out "$FP_REPORTS"
   while IFS= read -r line; do
@@ -304,7 +339,8 @@ case "${1:-}" in
   check) do_check ;;
   key) do_key ;;
   install) do_install ;;
+  list) do_list ;;
   scan) do_scan ;;
   result) do_result "${2:-}" ;;
-  *) error "usage: step.sh check | key | install | scan | result CODE"; exit 2 ;;
+  *) error "usage: step.sh check | key | install | list | scan | result CODE"; exit 2 ;;
 esac

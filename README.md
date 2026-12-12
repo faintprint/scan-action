@@ -46,7 +46,7 @@ jobs:
 ```
 
 For a build check that changes only when you decide, pin the step to a
-commit instead of `v1`: `faintprint/scan-action@<full commit> # v1.6.1`.
+commit instead of `v1`: `faintprint/scan-action@<full commit> # v1.7.0`.
 Dependabot can propose new pins.
 
 ## Inputs
@@ -59,10 +59,11 @@ Dependabot can propose new pins.
 | `review` | run the AI review of borderline passages, on your own Anthropic key | `false` |
 | `max-cost` | the most one run's AI review may cost, in US dollars; a review estimated above it does not start | `1.00` |
 | `allow-unfinished` | let a "not finished" result pass, with a warning | `false` |
-| `version` | the Faintprint version to install | `0.5.0` |
+| `version` | the Faintprint version to install | `0.9.0` |
 | `reports` | the report folder, and the name of the artefact it is kept as | `faintprint-reports` |
 | `upload-sarif` | upload the findings to GitHub code scanning, the Security tab (see below) | `false` |
 | `sarif-category` | the code scanning category of the upload; two Faintprint steps in one job, or a matrix, need one each | `faintprint-<job id>` |
+| `update-list` | download the public list of reported malicious packages before the scan (see "What it downloads") | `true` |
 | `deploy-user` | your deploy token's name: pass `${{ secrets.FAINTPRINT_USER }}` | required |
 | `deploy-token` | your deploy token's secret: pass `${{ secrets.FAINTPRINT_TOKEN }}` | required |
 | `anthropic-api-key` | your Anthropic API key, used only when `review` is `true` | none |
@@ -164,6 +165,17 @@ setup is left as it was, and nothing is cached.
 
 Linux and macOS runners. Not Windows.
 
+## What it downloads
+
+With `update-list` on (the default), the job runs `faintprint update-list`
+before the scan. It downloads OSV's two public files of reported malicious
+packages, for npm and PyPI (about 260 MB together), straight from OSV's
+storage, and keeps a list of about 3 MB for the scan, which then checks
+how each local server in a config is started. It sends no package name, and
+the deploy token and the Anthropic key are not given to it. A failed
+download is a warning: the scan goes on without the list, says so, and its
+result is what it would have been. Set `update-list: false` to skip it.
+
 ## Versions
 
 `v1` moves with every 1.x release; `v1.0.0` and each commit never move. A
@@ -202,6 +214,12 @@ installs Faintprint 0.8.0 by default.
 saying where you came from (`?from=github`), so we can count the buyers
 each listing brings. The step does exactly what `v1.6.1` did, and installs
 Faintprint 0.8.0 by default.
+
+`v1.7.0` installs Faintprint 0.9.0 by default, which checks how each local
+server in a config is started: a package on the public list of reported
+malicious packages is a sign of an attack, and a version that is not
+pinned is noted. A new input, `update-list`, downloads that list before the
+scan (see "What it downloads").
 
 ## About Faintprint
 

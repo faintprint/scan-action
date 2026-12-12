@@ -74,10 +74,14 @@
 # been. The download sends no package name and no secret: the deploy token
 # and the key are unset for it. A failed download is a warning, never the
 # job's result. An older Faintprint, without the command, skips it.
+#
+# 1.8.0 (Faintprint 0.10.0) changes only the default version. Faintprint
+# 0.10.0 reads an instruction to keep something from the user one sentence
+# at a time; the step itself is unchanged.
 
 set -eu
 
-STEP_VERSION=1.7.0
+STEP_VERSION=1.8.0
 SARIF_NAME=faintprint.sarif
 INDEX=gitlab.com/api/v4/projects/faintprint%2Ffaintprint/packages/pypi/simple
 

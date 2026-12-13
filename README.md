@@ -46,7 +46,7 @@ jobs:
 ```
 
 For a build check that changes only when you decide, pin the step to a
-commit instead of `v1`: `faintprint/scan-action@<full commit> # v1.8.0`.
+commit instead of `v1`: `faintprint/scan-action@<full commit> # v1.8.1`.
 Dependabot can propose new pins.
 
 ## Inputs
@@ -59,7 +59,7 @@ Dependabot can propose new pins.
 | `review` | run the AI review of borderline passages, on your own Anthropic key | `false` |
 | `max-cost` | the most one run's AI review may cost, in US dollars; a review estimated above it does not start | `1.00` |
 | `allow-unfinished` | let a "not finished" result pass, with a warning | `false` |
-| `version` | the Faintprint version to install | `0.10.0` |
+| `version` | the Faintprint version to install | `0.10.1` |
 | `reports` | the report folder, and the name of the artefact it is kept as | `faintprint-reports` |
 | `upload-sarif` | upload the findings to GitHub code scanning, the Security tab (see below) | `false` |
 | `sarif-category` | the code scanning category of the upload; two Faintprint steps in one job, or a matrix, need one each | `faintprint-<job id>` |
@@ -224,6 +224,10 @@ scan (see "What it downloads").
 `v1.8.0` installs Faintprint 0.10.0 by default, which reads an instruction
 to keep something from you one sentence at a time, so fewer harmless
 servers read *Do not use*. The step itself is unchanged.
+
+`v1.8.1` installs Faintprint 0.10.1 by default, which no longer rates a version
+pinned in a config as *Do not use* when the report on its name lists
+other versions only. The step itself is unchanged.
 
 ## About Faintprint
 

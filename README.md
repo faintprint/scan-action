@@ -46,7 +46,7 @@ jobs:
 ```
 
 For a build check that changes only when you decide, pin the step to a
-commit instead of `v1`: `faintprint/scan-action@<full commit> # v1.8.1`.
+commit instead of `v1`: `faintprint/scan-action@<full commit> # v1.8.2`.
 Dependabot can propose new pins.
 
 ## Inputs
@@ -225,9 +225,10 @@ scan (see "What it downloads").
 to keep something from you one sentence at a time, so fewer harmless
 servers read *Do not use*. The step itself is unchanged.
 
-`v1.8.1` installs Faintprint 0.10.1 by default, which no longer rates a version
-pinned in a config as *Do not use* when the report on its name lists
-other versions only. The step itself is unchanged.
+`v1.8.2` installs Faintprint 0.10.1 by default, which no longer counts a
+report's "every version" claim once its own reporter has narrowed it.
+The step itself is unchanged. The tag `v1.8.1` came from a fix that was
+replaced before release; use `v1.8.2`.
 
 ## About Faintprint
 

@@ -79,12 +79,14 @@
 # 0.10.0 reads an instruction to keep something from the user one sentence
 # at a time; the step itself is unchanged.
 #
-# 1.8.1 (Faintprint 0.10.1) changes only the default version. Faintprint
-# 0.10.1 no longer rates a pinned version that a report does not list.
+# 1.8.2 (Faintprint 0.10.1) changes only the default version. Faintprint
+# 0.10.1 no longer counts a report's "every version" claim once its own
+# reporter has narrowed it. (A tag 1.8.1 exists on GitHub only, from a fix
+# that was replaced before release; it is not used.)
 
 set -eu
 
-STEP_VERSION=1.8.1
+STEP_VERSION=1.8.2
 SARIF_NAME=faintprint.sarif
 INDEX=gitlab.com/api/v4/projects/faintprint%2Ffaintprint/packages/pypi/simple
 

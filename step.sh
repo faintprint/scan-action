@@ -27,6 +27,7 @@
 #   FP_KEY_SET           true | false: whether a key was given (GitHub's check)
 #   FP_UPLOAD_SARIF      true | false: whether the Action uploads the SARIF file (GitHub)
 #   FP_UPDATE_LIST       true | false: whether to download the malicious-package list (1.7.0)
+#   FP_READ_PACKAGES     true | false: whether the scan reads local servers' npm packages (1.9.0)
 #   FP_SARIF_UPLOAD      the upload step's outcome, for the result line (GitHub)
 #   FAINTPRINT_USER, FAINTPRINT_TOKEN   the customer's deploy token
 #   ANTHROPIC_API_KEY    the customer's key, for the AI review only
@@ -83,10 +84,18 @@
 # 0.10.1 no longer counts a report's "every version" claim once its own
 # reporter has narrowed it. (A tag 1.8.1 exists on GitHub only, from a fix
 # that was replaced before release; it is not used.)
+#
+# 1.9.0 (Faintprint 0.11.0) adds read-packages, off by default. With it on,
+# the scan runs with --read-packages: for each local server a config starts
+# from an npm package, Faintprint fetches from registry.npmjs.org the
+# version the config would start and the version published before it, reads their
+# files as text (never installed or run) and rates what the new version
+# adds. A Faintprint without the option (before 0.11.0) stops the job with
+# exit 2 rather than scan without it, since the input asked for it.
 
 set -eu
 
-STEP_VERSION=1.8.2
+STEP_VERSION=1.9.0
 SARIF_NAME=faintprint.sarif
 INDEX=gitlab.com/api/v4/projects/faintprint%2Ffaintprint/packages/pypi/simple
 
@@ -164,6 +173,10 @@ do_check() {
   case "${FP_UPDATE_LIST:-true}" in
     true|false) ;;
     *) error "update-list must be true or false."; bad=1 ;;
+  esac
+  case "${FP_READ_PACKAGES:-false}" in
+    true|false) ;;
+    *) error "read-packages must be true or false."; bad=1 ;;
   esac
   case "${FP_MAX_COST:-}" in
     ''|*[!0-9.]*|.*|*.|*.*.*) error "max-cost must be a number of US dollars, like 1.00."; bad=1 ;;
@@ -294,6 +307,16 @@ EOF
   # older version pinned with `version` still scans, without it.
   if "$FP_VENV/bin/faintprint" scan --help 2>/dev/null | grep -q -e '--sarif'; then
     set -- "$@" --sarif "$FP_REPORTS/$SARIF_NAME"
+  fi
+  # Reading local servers' npm packages, only when asked (1.9.0). Asked for
+  # and not offered by the installed version: stop, never scan without it.
+  if [ "${FP_READ_PACKAGES:-false}" = true ]; then
+    if "$FP_VENV/bin/faintprint" scan --help 2>/dev/null | grep -q -e '--read-packages'; then
+      set -- "$@" --read-packages
+    else
+      error "read-packages is on, but Faintprint ${FP_VERSION:-} cannot read packages (0.11.0 and later can). Set version to 0.11.0 or later, or read-packages to false."
+      exit 2
+    fi
   fi
   set -- "$@" --
   while IFS= read -r line; do

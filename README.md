@@ -46,7 +46,7 @@ jobs:
 ```
 
 For a build check that changes only when you decide, pin the step to a
-commit instead of `v1`: `faintprint/scan-action@<full commit> # v1.8.2`.
+commit instead of `v1`: `faintprint/scan-action@<full commit> # v1.9.0`.
 Dependabot can propose new pins.
 
 ## Inputs
@@ -59,11 +59,12 @@ Dependabot can propose new pins.
 | `review` | run the AI review of borderline passages, on your own Anthropic key | `false` |
 | `max-cost` | the most one run's AI review may cost, in US dollars; a review estimated above it does not start | `1.00` |
 | `allow-unfinished` | let a "not finished" result pass, with a warning | `false` |
-| `version` | the Faintprint version to install | `0.10.1` |
+| `version` | the Faintprint version to install | `0.11.0` |
 | `reports` | the report folder, and the name of the artefact it is kept as | `faintprint-reports` |
 | `upload-sarif` | upload the findings to GitHub code scanning, the Security tab (see below) | `false` |
 | `sarif-category` | the code scanning category of the upload; two Faintprint steps in one job, or a matrix, need one each | `faintprint-<job id>` |
 | `update-list` | download the public list of reported malicious packages before the scan (see "What it downloads") | `true` |
+| `read-packages` | read each local server's npm package from npm, as text, and rate what its new version adds (see "What it downloads"); needs Faintprint 0.11.0 or later | `false` |
 | `deploy-user` | your deploy token's name: pass `${{ secrets.FAINTPRINT_USER }}` | required |
 | `deploy-token` | your deploy token's secret: pass `${{ secrets.FAINTPRINT_TOKEN }}` | required |
 | `anthropic-api-key` | your Anthropic API key, used only when `review` is `true` | none |
@@ -176,6 +177,16 @@ the deploy token and the Anthropic key are not given to it. A failed
 download is a warning: the scan goes on without the list, says so, and its
 result is what it would have been. Set `update-list: false` to skip it.
 
+With `read-packages` on (off by default), the scan also asks
+registry.npmjs.org, for each local server a config starts from an npm
+package, for the version the config would start and the version before
+it, and reads their files as text: nothing is installed or run, nothing
+is kept, and dependencies are not read. A new install script, new
+obfuscated code or a new dependency from outside the npm registry is a
+sign of an attack at *Suspicious*, never more; other changes are notes.
+npm sees which packages are read. If npm cannot be read, the result is
+"not finished".
+
 ## Versions
 
 `v1` moves with every 1.x release; `v1.0.0` and each commit never move. A
@@ -229,6 +240,11 @@ servers read *Do not use*. The step itself is unchanged.
 report's "every version" claim once its own reporter has narrowed it.
 The step itself is unchanged. The tag `v1.8.1` came from a fix that was
 replaced before release; use `v1.8.2`.
+
+`v1.9.0` installs Faintprint 0.11.0 by default and adds `read-packages`, off
+by default (see "What it downloads"). The input needs Faintprint 0.11.0
+or later; with an older `version` and `read-packages` on, the job stops
+with exit 2 instead of scanning without it.
 
 ## About Faintprint
 

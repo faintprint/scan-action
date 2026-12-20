@@ -12,7 +12,9 @@
 # So does 1.6.2. 1.7.0 makes Faintprint 0.9.0 the default and, with
 # update-list on, downloads OSV's list of reported malicious packages before
 # the scan. 1.8.0 makes Faintprint 0.10.0 the default; 1.8.2 makes Faintprint
-# 0.10.1 the default (1.8.1 is a tag only, not used).
+# 0.10.1 the default (1.8.1 is a tag only, not used). 1.9.0 makes Faintprint
+# 0.11.0 the default and adds read-packages, off by default: the scan reads
+# each local server's npm package as text.
 
 name: Faintprint scan
 description: Scan MCP servers for signs of an attack and fail the job by the result. Needs a Faintprint subscription.
@@ -48,7 +50,7 @@ inputs:
   version:
     description: "The Faintprint version to install."
     required: false
-    default: "0.10.1"
+    default: "0.11.0"
   reports:
     description: "The report folder, and the name of the artefact it is kept as."
     required: false
@@ -65,6 +67,10 @@ inputs:
     description: "Download OSV's public list of reported malicious packages (npm and PyPI) before the scan, so it can check how each local server in a config is started: true or false. About 260 MB; no package name is sent."
     required: false
     default: "true"
+  read-packages:
+    description: "For each local server a config starts from an npm package, fetch the version it would start and the one published before it from registry.npmjs.org and compare their files, read as text (never installed or run): true or false. npm sees which packages are read. Needs Faintprint 0.11.0 or later."
+    required: false
+    default: "false"
   deploy-user:
     description: "Your Faintprint deploy token's name. Pass the secret FAINTPRINT_USER."
     required: true
@@ -101,6 +107,7 @@ runs:
         FP_REPORTS: ${{ inputs.reports }}
         FP_UPLOAD_SARIF: ${{ inputs.upload-sarif }}
         FP_UPDATE_LIST: ${{ inputs.update-list }}
+        FP_READ_PACKAGES: ${{ inputs.read-packages }}
         FP_KEY_SET: ${{ inputs.anthropic-api-key != '' }}
         FAINTPRINT_USER: ${{ inputs.deploy-user }}
         FAINTPRINT_TOKEN: ${{ inputs.deploy-token }}
@@ -161,6 +168,8 @@ runs:
         FP_REVIEW: ${{ inputs.review }}
         FP_MAX_COST: ${{ inputs.max-cost }}
         FP_ALLOW_UNFINISHED: ${{ inputs.allow-unfinished }}
+        FP_READ_PACKAGES: ${{ inputs.read-packages }}
+        FP_VERSION: ${{ inputs.version }}
         FP_REPORTS: ${{ inputs.reports }}
         FP_VENV: ${{ runner.temp }}/faintprint-venv
         FAINTPRINT_USER: ""

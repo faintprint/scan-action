@@ -46,7 +46,7 @@ jobs:
 ```
 
 For a build check that changes only when you decide, pin the step to a
-commit instead of `v1`: `faintprint/scan-action@<full commit> # v1.9.1`.
+commit instead of `v1`: `faintprint/scan-action@<full commit> # v1.9.2`.
 Dependabot can propose new pins.
 
 ## Inputs
@@ -59,7 +59,7 @@ Dependabot can propose new pins.
 | `review` | run the AI review of borderline passages, on your own Anthropic key | `false` |
 | `max-cost` | the most one run's AI review may cost, in US dollars; a review estimated above it does not start | `1.00` |
 | `allow-unfinished` | let a "not finished" result pass, with a warning | `false` |
-| `version` | the Faintprint version to install | `0.11.1` |
+| `version` | the Faintprint version to install | `0.11.2` |
 | `reports` | the report folder, and the name of the artefact it is kept as | `faintprint-reports` |
 | `upload-sarif` | upload the findings to GitHub code scanning, the Security tab (see below) | `false` |
 | `sarif-category` | the code scanning category of the upload; two Faintprint steps in one job, or a matrix, need one each | `faintprint-<job id>` |
@@ -179,8 +179,9 @@ result is what it would have been. Set `update-list: false` to skip it.
 
 With `read-packages` on (off by default), the scan also asks
 registry.npmjs.org, for each local server a config starts from an npm
-package, for the version the config would start and the version before
-it, and reads their files as text: nothing is installed or run, nothing
+package, for the version the config would start and the newest one at
+least a day older (before Faintprint 0.11.2, the one published just before
+it), and reads their files as text: nothing is installed or run, nothing
 is kept, and dependencies are not read. A new install script, new
 obfuscated code or a new dependency from outside the npm registry is a
 sign of an attack at *Suspicious*, never more; other changes are notes.
@@ -249,6 +250,11 @@ with exit 2 instead of scanning without it.
 `v1.9.1` installs Faintprint 0.11.1 by default, which no longer prints the
 command that would start a local server whose package it says not to
 start. The step itself is unchanged.
+
+`v1.9.2` installs Faintprint 0.11.2 by default, whose `read-packages`
+compares with the newest version at least a day older, so several bad
+versions published in a row no longer hide each other. The step itself is
+unchanged.
 
 ## About Faintprint
 

@@ -50,7 +50,7 @@ inputs:
   version:
     description: "The Faintprint version to install."
     required: false
-    default: "0.11.1"
+    default: "0.11.2"
   reports:
     description: "The report folder, and the name of the artefact it is kept as."
     required: false
@@ -68,7 +68,7 @@ inputs:
     required: false
     default: "true"
   read-packages:
-    description: "For each local server a config starts from an npm package, fetch the version it would start and the one published before it from registry.npmjs.org and compare their files, read as text (never installed or run): true or false. npm sees which packages are read. Needs Faintprint 0.11.0 or later."
+    description: "For each local server a config starts from an npm package, fetch the version it would start and the newest one at least a day older from registry.npmjs.org and compare their files, read as text (never installed or run): true or false. npm sees which packages are read. Needs Faintprint 0.11.0 or later."
     required: false
     default: "false"
   deploy-user:

@@ -96,10 +96,15 @@
 # 1.9.1 (Faintprint 0.11.1) changes only the default version. Faintprint
 # 0.11.1 no longer prints the command that would start a local server whose
 # package it says not to start; the step itself is unchanged.
+#
+# 1.9.2 (Faintprint 0.11.2) changes only the default version and the words
+# on read-packages. Faintprint 0.11.2 compares with the newest version at
+# least a day older than the one the config would start, not with the one
+# published just before it; the step itself is unchanged.
 
 set -eu
 
-STEP_VERSION=1.9.1
+STEP_VERSION=1.9.2
 SARIF_NAME=faintprint.sarif
 INDEX=gitlab.com/api/v4/projects/faintprint%2Ffaintprint/packages/pypi/simple
 

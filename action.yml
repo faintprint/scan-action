@@ -50,7 +50,7 @@ inputs:
   version:
     description: "The Faintprint version to install."
     required: false
-    default: "0.11.0"
+    default: "0.11.1"
   reports:
     description: "The report folder, and the name of the artefact it is kept as."
     required: false

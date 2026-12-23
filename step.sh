@@ -92,10 +92,14 @@
 # files as text (never installed or run) and rates what the new version
 # adds. A Faintprint without the option (before 0.11.0) stops the job with
 # exit 2 rather than scan without it, since the input asked for it.
+#
+# 1.9.1 (Faintprint 0.11.1) changes only the default version. Faintprint
+# 0.11.1 no longer prints the command that would start a local server whose
+# package it says not to start; the step itself is unchanged.
 
 set -eu
 
-STEP_VERSION=1.9.0
+STEP_VERSION=1.9.1
 SARIF_NAME=faintprint.sarif
 INDEX=gitlab.com/api/v4/projects/faintprint%2Ffaintprint/packages/pypi/simple
 

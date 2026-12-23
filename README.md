@@ -46,7 +46,7 @@ jobs:
 ```
 
 For a build check that changes only when you decide, pin the step to a
-commit instead of `v1`: `faintprint/scan-action@<full commit> # v1.9.0`.
+commit instead of `v1`: `faintprint/scan-action@<full commit> # v1.9.1`.
 Dependabot can propose new pins.
 
 ## Inputs
@@ -59,7 +59,7 @@ Dependabot can propose new pins.
 | `review` | run the AI review of borderline passages, on your own Anthropic key | `false` |
 | `max-cost` | the most one run's AI review may cost, in US dollars; a review estimated above it does not start | `1.00` |
 | `allow-unfinished` | let a "not finished" result pass, with a warning | `false` |
-| `version` | the Faintprint version to install | `0.11.0` |
+| `version` | the Faintprint version to install | `0.11.1` |
 | `reports` | the report folder, and the name of the artefact it is kept as | `faintprint-reports` |
 | `upload-sarif` | upload the findings to GitHub code scanning, the Security tab (see below) | `false` |
 | `sarif-category` | the code scanning category of the upload; two Faintprint steps in one job, or a matrix, need one each | `faintprint-<job id>` |
@@ -245,6 +245,10 @@ replaced before release; use `v1.8.2`.
 by default (see "What it downloads"). The input needs Faintprint 0.11.0
 or later; with an older `version` and `read-packages` on, the job stops
 with exit 2 instead of scanning without it.
+
+`v1.9.1` installs Faintprint 0.11.1 by default, which no longer prints the
+command that would start a local server whose package it says not to
+start. The step itself is unchanged.
 
 ## About Faintprint
 

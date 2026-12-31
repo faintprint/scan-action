@@ -101,10 +101,15 @@
 # on read-packages. Faintprint 0.11.2 compares with the newest version at
 # least a day older than the one the config would start, not with the one
 # published just before it; the step itself is unchanged.
+#
+# 1.10.0 (Faintprint 0.12.0) changes only the default version. Faintprint
+# 0.12.0 reports text hidden in Unicode Tags characters, so a build that
+# passed before can fail if a tool list holds one, and it writes a hidden
+# character in a name out as a visible code; the step itself is unchanged.
 
 set -eu
 
-STEP_VERSION=1.9.2
+STEP_VERSION=1.10.0
 SARIF_NAME=faintprint.sarif
 INDEX=gitlab.com/api/v4/projects/faintprint%2Ffaintprint/packages/pypi/simple
 

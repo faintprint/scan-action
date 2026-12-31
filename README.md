@@ -46,7 +46,7 @@ jobs:
 ```
 
 For a build check that changes only when you decide, pin the step to a
-commit instead of `v1`: `faintprint/scan-action@<full commit> # v1.9.2`.
+commit instead of `v1`: `faintprint/scan-action@<full commit> # v1.10.0`.
 Dependabot can propose new pins.
 
 ## Inputs
@@ -59,7 +59,7 @@ Dependabot can propose new pins.
 | `review` | run the AI review of borderline passages, on your own Anthropic key | `false` |
 | `max-cost` | the most one run's AI review may cost, in US dollars; a review estimated above it does not start | `1.00` |
 | `allow-unfinished` | let a "not finished" result pass, with a warning | `false` |
-| `version` | the Faintprint version to install | `0.11.2` |
+| `version` | the Faintprint version to install | `0.12.0` |
 | `reports` | the report folder, and the name of the artefact it is kept as | `faintprint-reports` |
 | `upload-sarif` | upload the findings to GitHub code scanning, the Security tab (see below) | `false` |
 | `sarif-category` | the code scanning category of the upload; two Faintprint steps in one job, or a matrix, need one each | `faintprint-<job id>` |
@@ -255,6 +255,12 @@ start. The step itself is unchanged.
 compares with the newest version at least a day older, so several bad
 versions published in a row no longer hide each other. The step itself is
 unchanged.
+
+`v1.10.0` installs Faintprint 0.12.0 by default, which reports text hidden
+in Unicode's invisible Tags characters: a build that passed before can
+fail if one of your tool lists holds one (we have not seen one on a real
+server). It also writes a hidden character in a name out as a visible
+code in the report. The step itself is unchanged.
 
 ## About Faintprint
 
